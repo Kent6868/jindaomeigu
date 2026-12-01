@@ -2,8 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>金刀美股 · 美股 / 资金安全 / 投资讲堂</title>
+<meta name="description" content="金刀美股：投资美股、资金安全、投资讲堂三个分区，公开资讯整理与个人研究笔记，不构成投资建议。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="金刀美股">
+<meta property="og:title" content="金刀美股 · 美股 / 资金安全 / 投资讲堂">
+<meta property="og:description" content="把纷杂的美股信息，整理成能读懂的三件事。">
+<meta property="og:image" content="https://kent6868.github.io/jindaomeigu/assets/logo.png">
+<meta name="theme-color" content="#f7f5f0">
 <link rel="icon" href="./assets/icon.png">
 <link rel="apple-touch-icon" href="./assets/logo.png">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
@@ -17,16 +24,19 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+body{overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
 
 .topbar{position:sticky;top:0;z-index:50;background:rgba(247,245,240,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-2)}
+@supports not (backdrop-filter:blur(4px)){.topbar{background:#f7f5f0}}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--gold);z-index:60}
 .topbar-inner{max-width:1140px;margin:0 auto;padding:0 24px;height:66px;display:flex;align-items:center;gap:34px}
 .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .brand-logo{width:34px;height:34px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 1px 3px rgba(21,28,36,.18)}
 .brand-name{font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
-.nav{display:flex;align-items:center;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav a{padding:7px 13px;border-radius:8px;font-size:14.5px;color:var(--ink-2);white-space:nowrap;transition:.18s}
 .nav a:hover{background:#eeebe3;color:var(--ink)}
@@ -101,6 +111,9 @@ button{font-family:inherit;cursor:pointer}
 .tags-cloud button:hover{border-color:var(--gold);color:var(--gold)}
 .note-box{background:#fbf8f1;border:1px solid #ece2cd;border-radius:12px;padding:16px;font-size:12.8px;color:#6b5f47;line-height:1.7}
 .note-box b{display:block;color:#8a6a2b;margin-bottom:6px;font-size:13px}
+.qr-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;text-align:center}
+.qr-box img{width:140px;height:140px;display:block;margin:0 auto 8px;border-radius:6px}
+.qr-box span{display:block;font-size:12px;color:var(--muted);line-height:1.6}
 
 .cat-hero{border-radius:var(--radius);padding:32px 34px;margin:34px 0 30px;color:#fff;background:linear-gradient(135deg,var(--c1,#1f4e79),var(--c2,#16324c))}
 .cat-hero .kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.7;display:block;margin-bottom:10px}
@@ -112,6 +125,29 @@ button{font-family:inherit;cursor:pointer}
 .crumb a:hover{color:var(--gold)}
 .article{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:44px 52px 40px}
 @media(max-width:700px){.article{padding:28px 22px 30px}}
+@media(max-width:640px){
+  .topbar-inner{gap:10px;padding:0 14px;height:58px}
+  .brand-name{font-size:16px}
+  .brand-logo{width:30px;height:30px}
+  .nav a{padding:6px 10px;font-size:14px}
+  .search-box{padding:5px 10px;gap:5px}
+  .search-box input{width:64px}
+  .wrap{padding:0 18px}
+  .hero-inner{padding:34px 18px 30px}
+  .hero h1{font-size:27px;line-height:1.35}
+  .hero p.lead{font-size:15px}
+  .article{padding:24px 18px 26px}
+  .article h1{font-size:24px;line-height:1.45}
+  .article-body{font-size:16.4px;line-height:1.92}
+  .article-body h2{font-size:18px;margin:26px 0 10px}
+  .card{padding:18px 18px}
+  .card h3{font-size:18px}
+  .cat-hero{padding:24px 20px}
+  .cat-hero h1{font-size:24px}
+  .feature-body{padding:22px 20px}
+  .feature-body h3{font-size:21px}
+  .foot-inner{padding:26px 18px calc(30px + env(safe-area-inset-bottom))}
+}
 .article h1{font-family:var(--serif);font-size:31px;line-height:1.4;font-weight:700;letter-spacing:-.4px;margin:14px 0 16px}
 .article .a-meta{display:flex;align-items:center;gap:14px;font-size:12.5px;color:var(--muted);padding-bottom:22px;border-bottom:1px solid var(--line-2);margin-bottom:26px;flex-wrap:wrap}
 .article-body{font-size:15.8px;line-height:1.95;color:#243039;font-weight:300}
@@ -143,6 +179,8 @@ footer{border-top:1px solid var(--line);background:#f2efe8;margin-top:20px}
 </style>
 </head>
 <body>
+
+<div class="progress" id="progress"></div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -272,6 +310,10 @@ function sidebar() {
   return '<aside>' +
     '<div class="side-block"><h4>编辑推荐</h4><ul class="side-list">' + links + '</ul></div>' +
     '<div class="side-block"><h4>按标签浏览</h4><div class="tags-cloud" id="tagCloud">' + tagBtns + '</div></div>' +
+    '<div class="side-block"><h4>手机阅读</h4><div class="qr-box">' +
+      '<img src="./assets/qrcode.png" alt="扫码打开金刀美股">' +
+      '<span>微信扫一扫<br>手机上看更方便</span>' +
+    '</div></div>' +
     '<div class="side-block"><div class="note-box"><b>关于本站</b>' +
       '内容为公开资讯的整理与个人研究笔记，人工校对后发布。不提供任何形式的代客理财、荐股与收益承诺。' +
     '</div></div>' +
@@ -448,6 +490,7 @@ function route() {
 
   app.innerHTML = html;
   window.scrollTo(0, 0);
+  if (typeof updateProgress === 'function') updateProgress();
   renderNav(seg);
   bindWidgets();
 }
@@ -495,8 +538,22 @@ searchInput.addEventListener('keydown', function (e) {
   if (e.key === 'Enter') { e.preventDefault(); goSearch(this.value.trim()); }
 });
 
+/* 阅读进度条 */
+var progressBar = document.getElementById('progress');
+function updateProgress() {
+  var doc = document.documentElement;
+  var total = doc.scrollHeight - window.innerHeight;
+  var p = total > 0 ? window.scrollY / total : 0;
+  if (p < 0) p = 0;
+  if (p > 1) p = 1;
+  progressBar.style.width = (p * 100).toFixed(2) + '%';
+}
+window.addEventListener('scroll', updateProgress, { passive: true });
+window.addEventListener('resize', updateProgress);
+
 window.addEventListener('hashchange', route);
 if (bootData()) route();
+updateProgress();
 </script>
 </body>
 </html>
