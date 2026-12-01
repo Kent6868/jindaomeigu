@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>美股投研笔记 · 美股 / 资金安全 / 投资讲堂</title>
+<title>金刀美股 · 美股 / 资金安全 / 投资讲堂</title>
+<link rel="icon" href="./assets/icon.png">
+<link rel="apple-touch-icon" href="./assets/logo.png">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
 :root{
@@ -22,7 +24,7 @@ button{font-family:inherit;cursor:pointer}
 .topbar{position:sticky;top:0;z-index:50;background:rgba(247,245,240,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-2)}
 .topbar-inner{max-width:1140px;margin:0 auto;padding:0 24px;height:66px;display:flex;align-items:center;gap:34px}
 .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--ink);display:grid;place-items:center;color:#f6e7c8;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:-1px}
+.brand-logo{width:34px;height:34px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 1px 3px rgba(21,28,36,.18)}
 .brand-name{font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
 .nav{display:flex;align-items:center;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
@@ -119,6 +121,9 @@ button{font-family:inherit;cursor:pointer}
 .article-body ul{margin:0 0 18px 0;padding-left:0;list-style:none}
 .article-body li{position:relative;padding-left:20px;margin-bottom:9px}
 .article-body li::before{content:"";position:absolute;left:5px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.55}
+.article-body figure.fig{margin:26px 0;text-align:center}
+.article-body figure.fig img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:inline-block}
+.article-body figure.fig figcaption{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.6}
 .disclaimer{margin-top:36px;padding:18px 20px;background:#f4f2ec;border-radius:10px;font-size:12.5px;color:#7a7466;line-height:1.8}
 .disclaimer b{color:#5f5a4d;display:block;margin-bottom:5px;font-size:12.5px}
 .pager{display:flex;justify-content:space-between;gap:14px;margin-top:26px;flex-wrap:wrap}
@@ -142,8 +147,8 @@ footer{border-top:1px solid var(--line);background:#f2efe8;margin-top:20px}
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="#/">
-      <span class="brand-mark">研</span>
-      <span class="brand-name" id="brandName">美股投研笔记</span>
+      <img class="brand-logo" src="./assets/logo.png" alt="金刀美股">
+      <span class="brand-name" id="brandName">金刀美股</span>
     </a>
     <nav class="nav" id="nav"></nav>
     <form class="search-box" id="searchForm" onsubmit="return false">
@@ -160,7 +165,7 @@ footer{border-top:1px solid var(--line);background:#f2efe8;margin-top:20px}
 <footer>
   <div class="foot-inner">
     <div>
-      <div class="foot-brand" id="footBrand">美股投研笔记</div>
+      <div class="foot-brand" id="footBrand">金刀美股</div>
       <div class="foot-note" style="margin-top:10px">
         本站内容为公开资讯的整理与个人学习记录，用于认知交流，不构成任何投资建议、要约或承诺。<br>
         市场有风险，任何决策请以监管机构与发行人官方披露为准，并自行承担相应后果。
@@ -268,7 +273,7 @@ function sidebar() {
     '<div class="side-block"><h4>编辑推荐</h4><ul class="side-list">' + links + '</ul></div>' +
     '<div class="side-block"><h4>按标签浏览</h4><div class="tags-cloud" id="tagCloud">' + tagBtns + '</div></div>' +
     '<div class="side-block"><div class="note-box"><b>关于本站</b>' +
-      '内容由「美股日更」工作流每天从公开资讯源采集、整理后人工校对发布。不提供任何形式的代客理财、荐股与收益承诺。' +
+      '内容为公开资讯的整理与个人研究笔记，人工校对后发布。不提供任何形式的代客理财、荐股与收益承诺。' +
     '</div></div>' +
   '</aside>';
 }
@@ -296,13 +301,12 @@ function viewHome() {
 
   return '<div class="view">' +
     '<section class="hero"><div class="hero-inner">' +
-      '<span class="eyebrow">DAILY RESEARCH NOTES</span>' +
-      '<h1>把每天的美股信息，<br>整理成能读懂的三件事</h1>' +
+      '<span class="eyebrow">RESEARCH NOTES</span>' +
+      '<h1>把纷杂的美股信息，<br>整理成能读懂的三件事</h1>' +
       '<p class="lead">公开资讯很多，判断很少。这里只做两件事：把当天真正影响价格的事实挑出来，把容易被混淆的概念讲清楚。</p>' +
       '<div class="hero-stats">' +
         '<span class="stat"><b>' + ARTICLES.length + '</b><span>篇文章</span></span>' +
         '<span class="stat"><b>' + CATS.length + '</b><span>个分区</span></span>' +
-        '<span class="stat"><b>每日</b><span>资讯更新</span></span>' +
       '</div>' +
     '</div></section>' +
     '<div class="wrap"><div style="padding-top:38px">' +
@@ -343,7 +347,7 @@ function viewCategory(catId) {
       '<span class="kicker">' + esc(c.en) + '</span>' +
       '<h1>' + esc(c.name) + '</h1>' +
       '<p>' + esc(c.desc) + '</p>' +
-      '<div class="metas"><span>共 ' + list.length + ' 篇</span><span>每日更新</span></div>' +
+      '<div class="metas"><span>共 ' + list.length + ' 篇</span></div>' +
     '</div>' +
     '<div class="layout" style="padding-top:0">' +
       '<div><div class="sec-head"><h2>' + esc(c.name) + ' · 全部文章</h2><span>共 ' + list.length + ' 篇</span></div>' + body + '</div>' +
@@ -358,6 +362,12 @@ function viewArticle(id) {
 
   var c = catOf(a.cat);
   var bodyHtml = (a.body || []).map(function (blk) {
+    if (blk.img) {
+      return '<figure class="fig">' +
+        '<img src="' + esc(blk.img) + '" alt="' + esc(blk.cap || '') + '" loading="lazy">' +
+        (blk.cap ? '<figcaption>' + esc(blk.cap) + '</figcaption>' : '') +
+      '</figure>';
+    }
     var h = blk.h ? '<h2>' + esc(blk.h) + '</h2>' : '';
     var p = (blk.p || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
     var ul = (blk.ul && blk.ul.length)
