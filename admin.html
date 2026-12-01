@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>内容管理 · 美股投研笔记</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --bg:#f7f5f0;--surface:#fff;--ink:#151c24;--ink-2:#3d4854;--muted:#78838f;
+  --line:#e6e1d6;--line-2:#efeae0;--gold:#b08033;--ok:#2c6a53;--err:#a33b2d;
+  --serif:"Noto Serif SC","Songti SC","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;font-size:13.5px}
+input,textarea,select{font-family:inherit;font-size:13.5px;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 11px;outline:none;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,128,51,.1)}
+textarea{resize:vertical;line-height:1.8}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;letter-spacing:.3px}
+
+.top{position:sticky;top:0;z-index:30;background:rgba(247,245,240,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line-2)}
+.top-in{max-width:1280px;margin:0 auto;padding:0 22px;height:60px;display:flex;align-items:center;gap:18px}
+.top-in h1{font-family:var(--serif);font-size:17px;font-weight:700;white-space:nowrap}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;color:var(--ink-2);transition:.16s}
+.btn:hover{border-color:#cfc7b6}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#000}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--err);border-color:#e8cfc9}
+.btn.danger:hover{background:#fbf1ef}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.main{max-width:1280px;margin:0 auto;padding:22px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px}
+@media(max-width:960px){.main{grid-template-columns:1fr}}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h2{font-family:var(--serif);font-size:15px;font-weight:700;margin-bottom:12px}
+.hint{font-size:12px;color:var(--muted);line-height:1.7}
+
+.list{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:60vh;overflow:auto}
+.item{padding:9px 11px;border:1px solid transparent;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.5;transition:.14s}
+.item:hover{background:#faf8f3}
+.item.on{background:#f2eee5;border-color:#e3d9c4}
+.item b{display:block;font-weight:500;color:var(--ink);margin-bottom:2px}
+.item span{font-size:11.5px;color:var(--muted)}
+.item .del{float:right;color:#b9b1a0;font-size:12px;padding-left:8px}
+.item .del:hover{color:var(--err)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.field{margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.status{margin-top:14px;font-size:12.5px;padding:10px 12px;border-radius:8px;display:none;line-height:1.7;word-break:break-all}
+.status.show{display:block}
+.status.ok{background:#eef5f0;color:#245c45;border:1px solid #d5e6db}
+.status.err{background:#fbf0ee;color:#8f3327;border:1px solid #efd7d2}
+.status.info{background:#f6f3eb;color:#6f6448;border:1px solid #e8dfc9}
+
+.preview{border-top:1px dashed var(--line);margin-top:16px;padding-top:16px;display:none}
+.preview.show{display:block}
+.preview h3{font-family:var(--serif);font-size:22px;line-height:1.45;margin-bottom:10px}
+.preview .meta{font-size:12px;color:var(--muted);margin-bottom:14px}
+.preview .body{font-size:14.5px;line-height:1.9;color:#243039;font-weight:300}
+.preview .body h4{font-family:var(--serif);font-size:16px;font-weight:700;margin:18px 0 8px}
+.preview .body p{margin-bottom:12px}
+.preview .body li{margin-left:18px;margin-bottom:6px}
+.ops{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:#f2efe8;padding:1px 5px;border-radius:4px;color:#6b6152}
+details{margin-top:10px}
+summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);outline:none}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <h1>内容管理</h1>
+    <span class="hint" id="repoLabel">未配置仓库</span>
+    <span class="spacer"></span>
+    <a class="btn ghost" href="./index.html" target="_blank">查看站点</a>
+    <button class="btn" id="btnPull">拉取线上</button>
+    <button class="btn primary" id="btnSave">保存并发布</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- 左：列表 -->
+  <div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">文章 <span class="hint" id="count"></span></h2>
+        <button class="btn" id="btnNew" style="padding:5px 11px">+ 新建</button>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h2>仓库连接</h2>
+      <div class="field"><label>GitHub 用户名</label><input id="owner" placeholder="如 zhangsan"></div>
+      <div class="field"><label>仓库名</label><input id="repo" placeholder="如 meigu-notes"></div>
+      <div class="grid2">
+        <div class="field"><label>分支</label><input id="branch" value="main"></div>
+        <div class="field"><label>文件路径</label><input id="path" value="articles.js"></div>
+      </div>
+      <div class="field"><label>Personal Access Token（只存本机浏览器）</label><input id="token" type="password" placeholder="github_pat_... 或 ghp_..."></div>
+      <div class="ops">
+        <button class="btn" id="btnConn">保存并测试连接</button>
+        <button class="btn ghost" id="btnClear">清除</button>
+      </div>
+      <div class="status" id="connStatus"></div>
+      <details>
+        <summary>Token 怎么创建？</summary>
+        <div class="hint" style="margin-top:8px">
+          GitHub → 头像 → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token：<br>
+          Repository access 只选这个仓库；Permissions 里 Contents 选 <b>Read and write</b>；有效期建议 90 天。<br>
+          Token 只保存在当前浏览器 localStorage，不会写进仓库，换电脑或清缓存需重填。
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- 右：编辑 -->
+  <div class="panel">
+    <div class="grid2">
+      <div class="field"><label>标题</label><input id="fTitle" placeholder="文章标题"></div>
+      <div class="field"><label>分区</label><select id="fCat"></select></div>
+    </div>
+    <div class="grid3">
+      <div class="field"><label>日期</label><input id="fDate" type="date"></div>
+      <div class="field"><label>标签（逗号分隔）</label><input id="fTags" placeholder="大盘, ETF"></div>
+      <div class="field"><label>文章标识 ID（可留空自动生成）</label><input id="fId" placeholder="自动生成"></div>
+    </div>
+    <div class="field"><label>摘要（列表页显示，120 字内为佳）</label><textarea id="fExcerpt" rows="2"></textarea></div>
+    <div class="field">
+      <label>正文　<span class="kbd">## 小标题</span>　<span class="kbd">- 列表项</span>　空行分段</label>
+      <textarea id="fBody" rows="20" placeholder="## 一、小标题&#10;正文段落……&#10;&#10;多个段落之间空一行。&#10;&#10;- 列表项一&#10;- 列表项二"></textarea>
+    </div>
+    <div class="ops">
+      <button class="btn primary" id="btnSave2">保存并发布</button>
+      <button class="btn" id="btnPreview">预览</button>
+      <button class="btn danger" id="btnDelete">删除这篇</button>
+      <span class="hint" id="dirty"></span>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="preview" id="preview"></div>
+  </div>
+</div>
+
+<script src="./articles.js"></script>
+<script>
+/* =========================================================
+   状态
+   ========================================================= */
+var STORE_KEY = 'meigu_admin_cfg_v1';
+var LS_KEY = 'meigu_admin_pending_v1';
+
+var DATA = window.__DATA__ ? JSON.parse(JSON.stringify(window.__DATA__)) : { site:{name:'美股投研笔记'}, categories:[], articles:[] };
+var currentId = null;
+var dirty = false;
+var sha = null;
+
+var $ = function (id) { return document.getElementById(id); };
+
+/* =========================================================
+   本地配置
+   ========================================================= */
+function loadCfg() {
+  var cfg = {};
+  try { cfg = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { cfg = {}; }
+  $('owner').value = cfg.owner || '';
+  $('repo').value = cfg.repo || '';
+  $('branch').value = cfg.branch || 'main';
+  $('path').value = cfg.path || 'articles.js';
+  $('token').value = cfg.token || '';
+  renderRepoLabel();
+}
+function saveCfg() {
+  localStorage.setItem(STORE_KEY, JSON.stringify({
+    owner: $('owner').value.trim(),
+    repo: $('repo').value.trim(),
+    branch: $('branch').value.trim() || 'main',
+    path: $('path').value.trim() || 'articles.js',
+    token: $('token').value.trim()
+  }));
+  renderRepoLabel();
+}
+function cfg() {
+  return {
+    owner: $('owner').value.trim(),
+    repo: $('repo').value.trim(),
+    branch: $('branch').value.trim() || 'main',
+    path: $('path').value.trim() || 'articles.js',
+    token: $('token').value.trim()
+  };
+}
+function renderRepoLabel() {
+  var c = cfg();
+  $('repoLabel').textContent = (c.owner && c.repo) ? (c.owner + '/' + c.repo + ' · ' + c.branch) : '未配置仓库';
+}
+
+/* =========================================================
+   正文：Markdown 简写 <-> 结构化
+   ========================================================= */
+function parseBody(md) {
+  var blocks = [], cur = null;
+  var lines = String(md || '').split(/\r?\n/);
+  for (var i = 0; i < lines.length; i++) {
+    var t = lines[i].trim();
+    if (!t) continue;
+    if (/^#{1,3}\s+/.test(t)) {
+      cur = { h: t.replace(/^#{1,3}\s+/, ''), p: [] };
+      blocks.push(cur);
+      continue;
+    }
+    if (!cur) { cur = { p: [] }; blocks.push(cur); }
+    if (/^[-*•]\s+/.test(t)) {
+      cur.ul = cur.ul || [];
+      cur.ul.push(t.replace(/^[-*•]\s+/, ''));
+    } else {
+      cur.p = cur.p || [];
+      cur.p.push(t);
+    }
+  }
+  blocks.forEach(function (b) {
+    if (!b.h) delete b.h;
+    if (b.p && !b.p.length) delete b.p;
+  });
+  return blocks;
+}
+
+function serializeBody(body) {
+  var out = [];
+  (body || []).forEach(function (b) {
+    var seg = [];
+    if (b.h) seg.push('## ' + b.h);
+    (b.p || []).forEach(function (t) { seg.push(t); });
+    (b.ul || []).forEach(function (t) { seg.push('- ' + t); });
+    if (seg.length) out.push(seg.join('\n\n'));
+  });
+  return out.join('\n\n');
+}
+
+/* =========================================================
+   列表
+   ========================================================= */
+function catName(id) {
+  for (var i = 0; i < DATA.categories.length; i++) if (DATA.categories[i].id === id) return DATA.categories[i].name;
+  return id;
+}
+function sorted() {
+  return DATA.articles.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+}
+function renderList() {
+  var list = sorted();
+  $('count').textContent = '（' + list.length + '）';
+  $('list').innerHTML = list.map(function (a) {
+    return '<div class="item' + (a.id === currentId ? ' on' : '') + '" data-id="' + a.id + '">' +
+      '<span class="del" data-del="' + a.id + '" title="删除">✕</span>' +
+      '<b>' + esc(a.title) + '</b>' +
+      '<span>' + esc(catName(a.cat)) + ' · ' + esc(a.date) + '</span>' +
+    '</div>';
+  }).join('');
+
+  var items = $('list').querySelectorAll('.item');
+  for (var i = 0; i < items.length; i++) {
+    items[i].onclick = function (e) {
+      if (e.target.getAttribute('data-del')) return;
+      selectArticle(this.getAttribute('data-id'));
+    };
+  }
+  var dels = $('list').querySelectorAll('[data-del]');
+  for (var j = 0; j < dels.length; j++) {
+    dels[j].onclick = function (e) {
+      e.stopPropagation();
+      removeArticle(this.getAttribute('data-del'));
+    };
+  }
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderCatSelect() {
+  $('fCat').innerHTML = DATA.categories.map(function (c) {
+    return '<option value="' + c.id + '">' + esc(c.name) + '</option>';
+  }).join('');
+}
+
+/* =========================================================
+   选中 / 表单
+   ========================================================= */
+function selectArticle(id) {
+  if (dirty && !confirm('当前修改还没保存，确定切换？')) return;
+  for (var i = 0; i < DATA.articles.length; i++) {
+    if (DATA.articles[i].id === id) {
+      currentId = id;
+      fillForm(DATA.articles[i]);
+      renderList();
+      setDirty(false);
+      return;
+    }
+  }
+}
+
+function fillForm(a) {
+  $('fTitle').value = a.title || '';
+  $('fCat').value = a.cat || (DATA.categories[0] && DATA.categories[0].id) || '';
+  $('fDate').value = a.date || today();
+  $('fTags').value = (a.tags || []).join(', ');
+  $('fId').value = a.id || '';
+  $('fExcerpt').value = a.excerpt || '';
+  $('fBody').value = serializeBody(a.body);
+  $('preview').className = 'preview';
+}
+
+function newArticle() {
+  if (dirty && !confirm('当前修改还没保存，确定新建？')) return;
+  currentId = null;
+  var cat = (DATA.categories[0] && DATA.categories[0].id) || 'us-stocks';
+  fillForm({ title: '', cat: cat, date: today(), tags: [], excerpt: '', body: [] });
+  $('fId').value = '';
+  $('fBody').value = '## 一、\n\n';
+  renderList();
+  setDirty(true);
+  $('fTitle').focus();
+}
+
+function today() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1); if (m.length < 2) m = '0' + m;
+  var day = String(d.getDate()); if (day.length < 2) day = '0' + day;
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+function slug(s) {
+  var out = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return out.slice(0, 40);
+}
+
+function makeId(title) {
+  var base = slug(title);
+  if (!base) base = 'post';
+  var id = base, n = 2;
+  while (existsId(id)) { id = base + '-' + n; n++; }
+  return id;
+}
+function existsId(id) {
+  for (var i = 0; i < DATA.articles.length; i++) if (DATA.articles[i].id === id) return true;
+  return false;
+}
+
+function setDirty(v) {
+  dirty = v;
+  $('dirty').textContent = v ? '有未保存的修改' : '';
+  savePending();
+}
+
+/* =========================================================
+   暂存（防误关页面）
+   ========================================================= */
+function savePending() {
+  if (!dirty) { localStorage.removeItem(LS_KEY); return; }
+  localStorage.setItem(LS_KEY, JSON.stringify({
+    id: currentId,
+    form: readForm()
+  }));
+}
+function restorePending() {
+  var raw = localStorage.getItem(LS_KEY);
+  if (!raw) return;
+  try {
+    var p = JSON.parse(raw);
+    if (!p || !p.form) return;
+    if (!confirm('检测到上次未提交的草稿，是否恢复？')) { localStorage.removeItem(LS_KEY); return; }
+    currentId = p.id || null;
+    $('fTitle').value = p.form.title || '';
+    $('fCat').value = p.form.cat || '';
+    $('fDate').value = p.form.date || today();
+    $('fTags').value = p.form.tags || '';
+    $('fId').value = p.form.id || '';
+    $('fExcerpt').value = p.form.excerpt || '';
+    $('fBody').value = p.form.body || '';
+    setDirty(true);
+  } catch (e) { localStorage.removeItem(LS_KEY); }
+}
+
+/* =========================================================
+   读写表单 <-> 对象
+   ========================================================= */
+function readForm() {
+  return {
+    title: $('fTitle').value.trim(),
+    cat: $('fCat').value,
+    date: $('fDate').value || today(),
+    tags: $('fTags').value.trim(),
+    id: $('fId').value.trim(),
+    excerpt: $('fExcerpt').value.trim(),
+    body: $('fBody').value
+  };
+}
+
+function collect() {
+  var f = readForm();
+  if (!f.title) throw new Error('标题不能为空');
+  if ((f.body || '').trim().length < 30) throw new Error('正文太短，至少写几十个字');
+  var id = f.id || makeId(f.title);
+  if (existsId(id) && id !== currentId) throw new Error('ID 已被其它文章占用：' + id);
+
+  return {
+    id: id,
+    cat: f.cat,
+    title: f.title,
+    date: f.date,
+    tags: f.tags ? f.tags.split(/[,，、\s]+/).filter(Boolean) : [],
+    excerpt: f.excerpt || autoExcerpt(f.body),
+    body: parseBody(f.body)
+  };
+}
+
+function autoExcerpt(md) {
+  var t = String(md).replace(/^#{1,3}\s+/gm, '').replace(/^[-*•]\s+/gm, '').replace(/\s+/g, ' ').trim();
+  return t.slice(0, 90);
+}
+
+function upsert(art) {
+  var hit = false;
+  for (var i = 0; i < DATA.articles.length; i++) {
+    if (DATA.articles[i].id === art.id) { DATA.articles[i] = art; hit = true; break; }
+  }
+  if (!hit) DATA.articles.push(art);
+  currentId = art.id;
+}
+
+/* =========================================================
+   预览
+   ========================================================= */
+function preview() {
+  var f = readForm();
+  var body = parseBody(f.body);
+  var html = body.map(function (b) {
+    var h = b.h ? '<h4>' + esc(b.h) + '</h4>' : '';
+    var p = (b.p || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+    var ul = (b.ul && b.ul.length) ? '<ul>' + b.ul.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '';
+    return h + p + ul;
+  }).join('');
+  var pv = $('preview');
+  pv.innerHTML = '<h3>' + (esc(f.title) || '（无标题）') + '</h3>' +
+    '<div class="meta">' + esc(catName(f.cat)) + ' · ' + esc(f.date) + ' · ' + (f.tags || '无标签') + '</div>' +
+    '<div class="body">' + (html || '<p style="color:#999">正文为空</p>') + '</div>';
+  pv.className = 'preview show';
+  pv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* =========================================================
+   状态条
+   ========================================================= */
+function say(type, msg) {
+  var el = $('status');
+  el.className = 'status show ' + type;
+  el.innerHTML = msg;
+}
+function sayConn(type, msg) {
+  var el = $('connStatus');
+  el.className = 'status show ' + type;
+  el.innerHTML = msg;
+}
+
+/* =========================================================
+   GitHub API
+   ========================================================= */
+function b64encode(str) {
+  var bytes = new TextEncoder().encode(str);
+  var bin = '';
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64decode(b64) {
+  var bin = atob(String(b64).replace(/\s/g, ''));
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function apiUrl(suffix) {
+  var c = cfg();
+  return 'https://api.github.com/repos/' + c.owner + '/' + c.repo + suffix;
+}
+function headers() {
+  var c = cfg();
+  return {
+    'Authorization': 'Bearer ' + c.token,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+}
+
+function fileText() {
+  return '/* 站点内容数据。可在 /admin.html 页面里编辑，改动会直接提交回仓库。 */\nwindow.__DATA__ = ' +
+    JSON.stringify(DATA, null, 2) + ';\n';
+}
+
+function getRemote() {
+  return fetch(apiUrl('/contents/' + cfg().path + '?ref=' + encodeURIComponent(cfg().branch) + '&t=' + Date.now()), {
+    headers: headers(), cache: 'no-store'
+  }).then(function (r) {
+    if (r.status === 404) return null;
+    return r.json().then(function (j) {
+      if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
+      return j;
+    });
+  });
+}
+
+function putRemote(text, message) {
+  var c = cfg();
+  var body = {
+    message: message,
+    content: b64encode(text),
+    branch: c.branch
+  };
+  if (sha) body.sha = sha;
+  return fetch(apiUrl('/contents/' + c.path), {
+    method: 'PUT',
+    headers: Object.assign({ 'Content-Type': 'application/json' }, headers()),
+    body: JSON.stringify(body)
+  }).then(function (r) {
+    return r.json().then(function (j) {
+      if (r.status === 409 || r.status === 422) {
+        var e = new Error(j.message || 'conflict');
+        e.code = r.status;
+        throw e;
+      }
+      if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
+      return j;
+    });
+  });
+}
+
+function pullRemote() {
+  return getRemote().then(function (file) {
+    if (!file) throw new Error('仓库里找不到 ' + cfg().path + '，可能是路径或分支填错了');
+    sha = file.sha;
+    var text = b64decode(file.content || '');
+    var i = text.indexOf('window.__DATA__');
+    var start = text.indexOf('=', i) + 1;
+    var end = text.lastIndexOf(';');
+    var data = JSON.parse(text.slice(start, end).trim());
+    DATA = data;
+    currentId = null;
+    renderCatSelect();
+    renderList();
+    return data;
+  });
+}
+
+/* =========================================================
+   下拉：拉取线上
+   ========================================================= */
+$('btnPull').onclick = function () {
+  if (!$('owner').value || !$('repo').value) return say('err', '先在左侧填好 GitHub 用户名和仓库名');
+  if (dirty && !confirm('会覆盖当前未保存的修改，继续？')) return;
+  say('info', '正在从仓库读取 ' + cfg().path + ' …');
+  pullRemote().then(function (d) {
+    say('ok', '已拉取线上数据：' + d.articles.length + ' 篇。现在改完点「保存并发布」即可。');
+    setDirty(false);
+  }).catch(function (e) {
+    say('err', '拉取失败：' + esc(e.message));
+  });
+};
+
+/* =========================================================
+   保存并发布
+   ========================================================= */
+function saveAndPublish() {
+  var c = cfg();
+  if (!c.owner || !c.repo) return say('err', '先在左下角填好 GitHub 用户名、仓库名和 Token');
+  if (!c.token) return say('err', '还缺 Token，填好并点「保存并测试连接」');
+
+  var art;
+  try { art = collect(); } catch (e) { return say('err', esc(e.message)); }
+
+  upsert(art);
+  setDirty(false);
+  renderList();
+  $('fId').value = art.id;
+
+  var doPut = function (retried) {
+    say('info', '正在提交到 GitHub …');
+    return putRemote(fileText(), (retried ? '修改' : '更新') + '文章：' + art.title + '（admin）')
+      .then(function (res) {
+        sha = res.content && res.content.sha ? res.content.sha : sha;
+        say('ok', '已提交 ✅ 提交号 <span class="kbd">' + String(res.commit && res.commit.sha || '').slice(0, 7) + '</span>' +
+          '。GitHub Pages 一般 30 秒到 2 分钟后自动更新，可直接刷新线上站点查看。');
+      })
+      .catch(function (e) {
+        if ((e.code === 409 || e.code === 422) && !retried) {
+          say('info', '线上文件已被更新过，正在同步最新版本后重试 …');
+          return getRemote().then(function (f) {
+            if (f) sha = f.sha; else sha = null;
+            return doPut(true);
+          });
+        }
+        throw e;
+      });
+  };
+
+  doPut(false).catch(function (e) {
+    var msg = esc(e.message);
+    if (/Bad credentials|401/.test(e.message)) msg += '<br>Token 无效或已过期，重新生成一个再填。';
+    if (/404/.test(e.message)) msg += '<br>仓库名、用户名或路径不对，或 Token 没有该仓库的 Contents 写权限。';
+    say('err', '提交失败：' + msg);
+  });
+}
+
+$('btnSave').onclick = saveAndPublish;
+$('btnSave2').onclick = saveAndPublish;
+$('btnPreview').onclick = preview;
+$('btnNew').onclick = newArticle;
+
+$('btnDelete').onclick = function () {
+  if (currentId) return removeArticle(currentId);
+  say('err', '当前没有选中已保存的文章');
+};
+
+function removeArticle(id) {
+  var target = null;
+  for (var i = 0; i < DATA.articles.length; i++) if (DATA.articles[i].id === id) target = DATA.articles[i];
+  if (!target) return;
+  if (!confirm('删除《' + target.title + '》？删除后需点「保存并发布」才会同步到线上。')) return;
+  DATA.articles = DATA.articles.filter(function (a) { return a.id !== id; });
+  if (currentId === id) {
+    currentId = null;
+    fillForm({ title: '', cat: DATA.categories[0].id, date: today(), tags: [], excerpt: '', body: [] });
+  }
+  renderList();
+  setDirty(true);
+  say('info', '已从本地列表移除，点「保存并发布」才会真正生效。');
+}
+
+/* 连接测试 */
+$('btnConn').onclick = function () {
+  saveCfg();
+  var c = cfg();
+  if (!c.owner || !c.repo) return sayConn('err', '用户名和仓库名都要填');
+  if (!c.token) return sayConn('err', 'Token 不能为空');
+  sayConn('info', '正在连接 ' + c.owner + '/' + c.repo + ' …');
+  fetch(apiUrl(''), { headers: headers() })
+    .then(function (r) {
+      if (r.status === 401) throw new Error('Token 无效或已过期');
+      if (r.status === 404) throw new Error('仓库不存在，或 Token 没有访问权限');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (repo) {
+      var pw = repo.permissions && repo.permissions.push;
+      sayConn(pw ? 'ok' : 'err',
+        '连接成功：' + esc(repo.full_name) + '（默认分支 ' + esc(repo.default_branch) + '）' +
+        (pw ? '' : '<br>但这个 Token 没有写权限，请把 Contents 设为 Read and write。'));
+      return getRemote();
+    })
+    .then(function (f) {
+      sha = f ? f.sha : null;
+      sayConn(f ? 'ok' : 'info',
+        (f ? '已找到 ' + esc(cfg().path) + '，可以开始编辑。' : '仓库里还没有 ' + esc(cfg().path) + '，第一次保存会自动创建。'));
+    })
+    .catch(function (e) {
+      sayConn('err', esc(e.message));
+    });
+};
+
+$('btnClear').onclick = function () {
+  if (!confirm('清除本机保存的仓库地址与 Token？')) return;
+  localStorage.removeItem(STORE_KEY);
+  $('owner').value = $('repo').value = $('token').value = '';
+  $('branch').value = 'main';
+  $('path').value = 'articles.js';
+  renderRepoLabel();
+  sayConn('info', '已清除。');
+};
+
+/* 输入即标记未保存 */
+['fTitle', 'fCat', 'fDate', 'fTags', 'fId', 'fExcerpt', 'fBody'].forEach(function (id) {
+  $(id).addEventListener('input', function () { setDirty(true); });
+  $(id).addEventListener('change', function () { setDirty(true); });
+});
+
+['owner', 'repo', 'branch', 'path', 'token'].forEach(function (id) {
+  $(id).addEventListener('change', function () { saveCfg(); });
+});
+
+window.addEventListener('beforeunload', function (e) {
+  if (dirty) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* =========================================================
+   初始化
+   ========================================================= */
+loadCfg();
+renderCatSelect();
+if (DATA.articles.length) {
+  var first = sorted()[0];
+  currentId = first.id;
+  fillForm(first);
+} else {
+  fillForm({ title: '', cat: DATA.categories[0].id, date: today(), tags: [], excerpt: '', body: [] });
+}
+renderList();
+restorePending();
+</script>
+</body>
+</html>
