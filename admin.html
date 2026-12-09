@@ -49,6 +49,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;letter-s
 .item span{font-size:11.5px;color:var(--muted)}
 .item .del{float:right;color:#b9b1a0;font-size:12px;padding-left:8px}
 .item .del:hover{color:var(--err)}
+.item .badge-pin{display:inline-block;margin-right:5px;background:#fdf3df;color:#8a5b12;border:1px solid #ecd6a8;border-radius:999px;padding:0 6px;font-size:10.5px;line-height:16px;font-weight:600;vertical-align:1px}
 
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
@@ -130,6 +131,10 @@ summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);outline:none}
       <div class="field"><label>标题</label><input id="fTitle" placeholder="文章标题"></div>
       <div class="field"><label>分区</label><select id="fCat"></select></div>
     </div>
+    <div class="field" style="display:flex;align-items:center;gap:8px">
+      <input type="checkbox" id="fPin" style="width:auto">
+      <label for="fPin" style="margin:0;cursor:pointer">置顶这篇（首页头条、列表和分区都排在最前）</label>
+    </div>
     <div class="grid3">
       <div class="field"><label>日期</label><input id="fDate" type="date"></div>
       <div class="field"><label>标签（逗号分隔）</label><input id="fTags" placeholder="大盘, ETF"></div>
@@ -179,12 +184,23 @@ var $ = function (id) { return document.getElementById(id); };
 function loadCfg() {
   var cfg = {};
   try { cfg = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { cfg = {}; }
-  $('owner').value = cfg.owner || '';
-  $('repo').value = cfg.repo || '';
+  // 从 Pages 地址自动推断 用户名/仓库：https://<owner>.github.io/<repo>/admin.html
+  var auto = detectRepo();
+  $('owner').value = cfg.owner || auto.owner || '';
+  $('repo').value = cfg.repo || auto.repo || '';
   $('branch').value = cfg.branch || 'main';
   $('path').value = cfg.path || 'articles.js';
   $('token').value = cfg.token || '';
   renderRepoLabel();
+}
+function detectRepo() {
+  var out = { owner: '', repo: '' };
+  if (location.protocol === 'file:') return out;
+  var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
+  if (m) out.owner = m[1];
+  var seg = location.pathname.split('/').filter(Boolean);
+  if (seg.length && seg[0].indexOf('.') < 0) out.repo = seg[0];
+  return out;
 }
 function saveCfg() {
   localStorage.setItem(STORE_KEY, JSON.stringify({
@@ -267,7 +283,10 @@ function catName(id) {
   return id;
 }
 function sorted() {
-  return DATA.articles.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  return DATA.articles.slice().sort(function (a, b) {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return a.date < b.date ? 1 : -1;
+  });
 }
 function renderList() {
   var list = sorted();
@@ -275,8 +294,8 @@ function renderList() {
   $('list').innerHTML = list.map(function (a) {
     return '<div class="item' + (a.id === currentId ? ' on' : '') + '" data-id="' + a.id + '">' +
       '<span class="del" data-del="' + a.id + '" title="删除">✕</span>' +
-      '<b>' + esc(a.title) + '</b>' +
-      '<span>' + esc(catName(a.cat)) + ' · ' + esc(a.date) + '</span>' +
+      (a.pinned ? '<span class="badge-pin">置顶</span>' : '') +
+      '<b>' + esc(a.title) + '</b>' +      '<span>' + esc(catName(a.cat)) + ' · ' + esc(a.date) + '</span>' +
     '</div>';
   }).join('');
 
@@ -325,6 +344,7 @@ function selectArticle(id) {
 function fillForm(a) {
   $('fTitle').value = a.title || '';
   $('fCat').value = a.cat || (DATA.categories[0] && DATA.categories[0].id) || '';
+  $('fPin').checked = !!a.pinned;
   $('fDate').value = a.date || today();
   $('fTags').value = (a.tags || []).join(', ');
   $('fId').value = a.id || '';
@@ -395,6 +415,7 @@ function restorePending() {
     currentId = p.id || null;
     $('fTitle').value = p.form.title || '';
     $('fCat').value = p.form.cat || '';
+    $('fPin').checked = !!p.form.pinned;
     $('fDate').value = p.form.date || today();
     $('fTags').value = p.form.tags || '';
     $('fId').value = p.form.id || '';
@@ -411,6 +432,7 @@ function readForm() {
   return {
     title: $('fTitle').value.trim(),
     cat: $('fCat').value,
+    pinned: $('fPin').checked,
     date: $('fDate').value || today(),
     tags: $('fTags').value.trim(),
     id: $('fId').value.trim(),
@@ -426,7 +448,7 @@ function collect() {
   var id = f.id || makeId(f.title);
   if (existsId(id) && id !== currentId) throw new Error('ID 已被其它文章占用：' + id);
 
-  return {
+  var art = {
     id: id,
     cat: f.cat,
     title: f.title,
@@ -435,6 +457,8 @@ function collect() {
     excerpt: f.excerpt || autoExcerpt(f.body),
     body: parseBody(f.body)
   };
+  if (f.pinned) art.pinned = true;
+  return art;
 }
 
 function autoExcerpt(md) {
