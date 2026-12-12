@@ -74,6 +74,15 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;letter-s
 .kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:#f2efe8;padding:1px 5px;border-radius:4px;color:#6b6152}
 details{margin-top:10px}
 summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);outline:none}
+
+.lock{position:fixed;inset:0;background:#f4f1ea;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock.hidden{display:none}
+.lock-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 26px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.06)}
+.lock-card h2{font-family:var(--serif);font-size:21px;margin-bottom:8px}
+.lock-card p{font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:14px}
+.lock-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.lock-row label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin:0;cursor:pointer}
+.lock-tip{font-size:12px;color:#9a9384;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -164,6 +173,22 @@ summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);outline:none}
 </div>
 
 <script src="./articles.js"></script>
+
+<div class="lock" id="lock">
+  <div class="lock-card">
+    <h2>内容管理后台</h2>
+    <p>这里可以修改文章，所以只允许站长本人进入。请输入绑定本仓库的 GitHub Token 解锁；Token 只存在你自己的浏览器里，不会上传到任何服务器。</p>
+    <div class="field"><label>GitHub 用户名</label><input id="lockOwner" placeholder="如 Kent6868"></div>
+    <div class="field"><label>仓库名</label><input id="lockRepo" placeholder="如 jindaomeigu"></div>
+    <div class="field"><label>Token</label><input id="lockToken" type="password" placeholder="github_pat_... 或 ghp_..."></div>
+    <div class="lock-row">
+      <label><input type="checkbox" id="lockRemember" checked style="width:auto"> 记住本机</label>
+      <button class="btn primary" id="lockBtn" type="button">解锁</button>
+    </div>
+    <div class="status" id="lockStatus"></div>
+    <p class="lock-tip">没有 Token 只能看到这个页面，改不了、也删不掉任何文章。</p>
+  </div>
+</div>
 <script>
 /* =========================================================
    状态
@@ -844,6 +869,83 @@ if (DATA.articles.length) {
 }
 renderList();
 restorePending();
+
+/* =========================================================
+   后台解锁：必须持有该仓库的写权限 Token，否则只能看
+   ========================================================= */
+function lockSay(type, msg) {
+  var el = $('lockStatus');
+  el.className = 'status show ' + type;
+  el.innerHTML = msg;
+}
+
+function verifyRepo(owner, repo, token) {
+  return fetch('https://api.github.com/repos/' + owner + '/' + repo, {
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    }
+  }).then(function (r) {
+    if (r.status === 401) throw new Error('Token 无效或已过期');
+    if (r.status === 404) throw new Error('仓库不存在，或这个 Token 没有该仓库的访问权限');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (info) {
+    if (!(info.permissions && info.permissions.push)) {
+      throw new Error('这个 Token 没有写权限，请把仓库 Contents 权限设为 Read and write');
+    }
+    return info;
+  });
+}
+
+function unlockWith(owner, repo, token, remember) {
+  return verifyRepo(owner, repo, token).then(function () {
+    $('owner').value = owner;
+    $('repo').value = repo;
+    $('token').value = token;
+    saveCfg();
+    if (!remember) {
+      try {
+        var c = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+        c.token = '';
+        localStorage.setItem(STORE_KEY, JSON.stringify(c));
+      } catch (e) {}
+    }
+    $('lock').classList.add('hidden');
+    renderRepoLabel();
+    return pullRemote().catch(function () { /* 线上读取失败不影响本地编辑 */ });
+  });
+}
+
+$('lockBtn').onclick = function () {
+  var owner = $('lockOwner').value.trim();
+  var repo = $('lockRepo').value.trim();
+  var token = $('lockToken').value.trim();
+  if (!owner || !repo || !token) { lockSay('err', '用户名、仓库名、Token 三项都要填'); return; }
+  lockSay('info', '正在验证仓库权限 …');
+  unlockWith(owner, repo, token, $('lockRemember').checked)
+    .then(function () { lockSay('ok', '已验证，可以编辑了'); })
+    .catch(function (e) { lockSay('err', esc(e.message)); });
+};
+
+$('lockToken').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') $('lockBtn').click();
+});
+
+(function bootLockGate() {
+  $('lockOwner').value = $('owner').value || '';
+  $('lockRepo').value = $('repo').value || '';
+  var c = cfg();
+  if (c.owner && c.repo && c.token) {
+    verifyRepo(c.owner, c.repo, c.token).then(function () {
+      $('lock').classList.add('hidden');
+    }).catch(function () {
+      $('lockToken').value = '';
+      lockSay('info', '这台电脑上保存的 Token 已失效，请重新输入。');
+    });
+  }
+})();
 </script>
 </body>
 </html>
